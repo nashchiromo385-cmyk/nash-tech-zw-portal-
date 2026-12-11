@@ -939,15 +939,19 @@
   <!-- ===================================================================== -->
   <!-- FIREBASE & APPLICATION LOGIC                                          -->
   <!-- ===================================================================== -->
-  <script type="module">
-  // Import the functions you need from the SDKs you need
+<script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  import {
+    getFirestore,
+    collection,
+    doc,
+    setDoc,
+    getDoc,
+    updateDoc,
+    deleteDoc,
+    onSnapshot
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
   const firebaseConfig = {
     apiKey: "AIzaSyBS4j285d99qnYyZVBo4m0xwgqGJVZ1-U4",
     authDomain: "natural-choir-443811-s4.firebaseapp.com",
@@ -959,13 +963,13 @@
     measurementId: "G-40M1TJN21J"
   };
 
-  // Initialize Firebase
   const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-    </script>
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  const db = getFirestore(app);
+  window.__nashFirebaseApp = app;
+  window.__nashFirestoreDb = db;
+  window.__nashFirestoreApi = { collection, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot };
+</script>
+
 
     // Application State (Seeded with Demo Paid Customer, Unpaid Customer, and Nash Tech Zw Admin)
     let usersList = [

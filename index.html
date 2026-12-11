@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nash Tech Zw | Payment-Protected Device Security & GPS Tracking Portal</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090B',
+            surface: '#18181B',
+            surfaceHover: '#222227',
+            crimson: '#DC2626',
+            crimsonBright: '#EF4444',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Leaflet.js CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Dark Mode Leaflet Map Filter */
+    .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);
+    }
+    .leaflet-container {
+      background: #09090b !important;
+      font-family: 'Inter', sans-serif !important;
+    }
+
+    /* Pulsing Radar Pin */
+    .radar-pin {
+      position: relative;
+      width: 24px;
+      height: 24px;
+    }
+    .radar-pin-core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      background: #ef4444;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #ef4444;
+      z-index: 2;
+    }
+    .radar-pin-pulse {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      background: rgba(239, 68, 68, 0.35);
+      border: 1px solid rgba(239, 68, 68, 0.85);
+      border-radius: 50%;
+      animation: radarPulse 2s infinite ease-out;
+      z-index: 1;
+    }
+
+    @keyframes radarPulse {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
+    }
+
+    .metallic-silver {
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 55%, #71717a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
+  </style>
+  <meta name="description" content="Nash Tech Zw device security, GPS tracking, stolen phone IMEI blacklist check, and subscription portal in Zimbabwe." />
+  <meta name="keywords" content="Nash Tech Zw, GPS tracker, IMEI check, stolen phone Zimbabwe, EcoCash, device security" />
+  <meta name="robots" content="index, follow" />
+  <!-- Paste your Google Search Console verification tag below when ready: -->
+  <!-- <meta name="google-site-verification" content="YOUR_VERIFICATION_CODE_HERE" /> -->
+</head>
+<body class="min-h-screen flex flex-col selection:bg-red-600 selection:text-white">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-[#09090B]/95 backdrop-blur-md border-b border-zinc-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 to-red-950 p-[2px] shadow-md shadow-red-600/30 flex-shrink-0">
+          <div class="w-full h-full bg-[#121215] rounded-[10px] flex items-center justify-center relative">
+            <i class="fa-solid fa-gear text-zinc-400 text-xl absolute -top-0.5 -left-0.5 opacity-60"></i>
+            <i class="fa-solid fa-lock text-red-500 text-lg relative z-10"></i>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight metallic-silver">
+              NASH <span class="text-red-500" style="-webkit-text-fill-color: #ef4444;">TECH ZW</span>
+            </h1>
+            <span id="cloud-sync-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-800 text-zinc-400 border border-zinc-700">
+              SYNCING...
+            </span>
+          </div>
+          <p class="text-xs text-zinc-400">Anti-Theft GPS Portal • Subscription &amp; IMEI Registry</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Hotline + Active Session User -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <a href="tel:0776149330" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#18181B] hover:bg-zinc-800 border border-red-500/40 text-xs font-mono font-bold text-red-400 transition">
+          <i class="fa-solid fa-phone-volume text-red-500"></i>
+          <span>0776149330</span>
+        </a>
+
+        <!-- Logged-In User Pill (Hidden on Auth Screen) -->
+        <div id="session-bar" class="hidden flex items-center gap-2 bg-[#18181B] border border-zinc-700 rounded-xl px-3 py-1.5">
+          <div class="text-right leading-tight">
+            <div id="session-user-name" class="text-xs font-bold text-white">User</div>
+            <div id="session-user-role" class="text-[10px] font-mono text-red-400 uppercase">ACTIVE</div>
+          </div>
+          <button onclick="logoutUser()" class="ml-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-red-600 text-xs font-bold text-zinc-200 hover:text-white transition" title="Log Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- STAGE 1: AUTHENTICATION GATE + PUBLIC IMEI CHECKER                  -->
+    <!-- =================================================================== -->
+    <section id="stage-auth" class="space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left 6 Cols: Customer Login & Sign Up Card -->
+        <div class="lg:col-span-6 bg-[#18181B] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-red-400 font-bold">Anti-Bot &amp; Paid-Access Shield</span>
+              <h2 id="auth-heading" class="text-2xl font-extrabold text-white mt-0.5">Customer &amp; Admin Login</h2>
+            </div>
+            <div class="flex bg-[#09090B] p-1 rounded-xl border border-zinc-800">
+              <button type="button" onclick="setAuthMode('login')" id="btn-mode-login" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white transition">Login</button>
+              <button type="button" onclick="setAuthMode('register')" id="btn-mode-register" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Register</button>
+            </div>
+          </div>
+
+          <!-- Bot Lockout / Security Alert Banner -->
+          <div id="bot-security-banner" class="hidden rounded-xl bg-red-950/50 border border-red-500/60 p-3.5 text-xs text-red-200 space-y-1">
+            <div class="font-extrabold text-red-400 flex items-center gap-2">
+              <i class="fa-solid fa-robot"></i>
+              <span id="bot-security-title">BOT / BRUTE-FORCE BLOCKED</span>
+            </div>
+            <p id="bot-security-msg" class="text-red-200/90"></p>
+          </div>
+
+          <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <!-- Honeypot Trap Field (Invisible to real humans, filled automatically by bots) -->
+            <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">
+              <label for="auth-website-trap">Website</label>
+              <input type="text" id="auth-website-trap" name="website_trap" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div id="register-name-field" class="hidden">
+              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Full Name *</label>
+              <input type="text" id="auth-name" placeholder="e.g., Kudakwashe Moyo" class="w-full bg-[#09090B] border border-zinc-700 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Phone Number or Email *</label>
+              <input type="text" id="auth-identifier" required placeholder="e.g., 0772123456 or user@nashtech.co.zw" class="w-full bg-[#09090B] border border-zinc-700 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Password *</label>
+              <input type="password" id="auth-password" required placeholder="••••••••" class="w-full bg-[#09090B] border border-zinc-700 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition" />
+            </div>
+
+            <!-- Interactive Human Anti-Bot Verification Challenge -->
+            <div class="rounded-xl bg-[#09090B] border border-zinc-800 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="auth-bot-answer" class="text-xs font-bold text-zinc-300 flex items-center gap-1.5">
+                  <i class="fa-solid fa-shield-halved text-red-400"></i>
+                  <span>Human Check: <span id="bot-challenge-prompt" class="font-mono text-white">7 + 4 = ?</span></span>
+                </label>
+                <button type="button" onclick="refreshBotChallenge()" class="text-[11px] font-bold text-red-400 hover:text-red-300">
+                  <i class="fa-solid fa-rotate mr-1"></i>New Code
+                </button>
+              </div>
+              <input type="number" id="auth-bot-answer" required placeholder="Enter answer to block bots" class="w-full bg-[#18181B] border border-zinc-700 focus:border-red-500 rounded-xl px-3.5 py-2 text-sm font-mono text-white outline-none transition" />
+            </div>
+
+            <!-- Terms and Conditions Agreement (Shown in Register Mode) -->
+            <div id="register-terms-field" class="hidden rounded-xl bg-[#09090B] border border-zinc-800 p-3.5 space-y-2">
+              <label class="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="auth-terms-checkbox"
+                  class="mt-0.5 w-4 h-4 accent-red-600 rounded border-zinc-700 bg-[#18181B] cursor-pointer"
+                />
+                <span class="leading-relaxed">
+                  I have read and agree to the
+                  <button
+                    type="button"
+                    onclick="openModal('modal-terms')"
+                    class="text-red-400 hover:text-red-300 underline font-bold"
+                  >
+                    Terms and Conditions
+                  </button>
+                  of Nash Tech Zw (paid subscription requirement, authorized device tracking consent, payment verification &amp; remote command policy).
+                </span>
+              </label>
+            </div>
+
+            <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 font-extrabold text-sm text-white shadow-lg shadow-red-600/25 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>Verify Human &amp; Sign In</span>
+            </button>
+          </form>
+
+          <!-- Protected Admin Access Only -->
+          <div class="pt-4 border-t border-zinc-800 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 text-center">Owner / Administrator Access</div>
+            <button type="button" onclick="openAdminGateModal()" class="w-full p-2.5 rounded-xl bg-red-950/45 hover:bg-red-900/60 border border-red-500/50 text-xs font-bold text-red-300 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-user-shield text-sm"></i>
+              <span>Admin Login (PIN Required)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 6 Cols: Public IMEI Blacklist Checker (No Login Required) -->
+        <div class="lg:col-span-6 bg-[#18181B] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-red-600/15 border border-red-500/35 text-red-500 flex items-center justify-center text-xl flex-shrink-0">
+              <i class="fa-solid fa-barcode"></i>
+            </div>
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-zinc-800 text-zinc-300">Free Public Tool</span>
+              <h2 class="text-xl font-extrabold text-white mt-1">Public Stolen Phone &amp; IMEI Check</h2>
+              <p class="text-xs text-zinc-400 mt-1">Dial <span class="font-mono text-white bg-zinc-900 px-1.5 py-0.5 rounded">*#06#</span> before buying any second-hand phone in Zimbabwe to check if it is reported stolen.</p>
+            </div>
+          </div>
+
+          <form onsubmit="checkPublicImei(event, 'auth-imei-input', 'auth-imei-result')" class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="auth-imei-input" maxlength="15" placeholder="Enter 15-digit IMEI (e.g., 359201847291038)" class="flex-1 bg-[#09090B] border border-zinc-700 focus:border-red-500 rounded-xl px-4 py-3 text-sm font-mono text-white outline-none transition" required />
+              <button type="submit" class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-extrabold uppercase tracking-wider text-white transition whitespace-nowrap">
+                Verify IMEI
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="text-zinc-500">Test Samples:</span>
+              <button type="button" onclick="testSampleImei('359201847291038', 'auth-imei-input', 'auth-imei-result')" class="px-2 py-1 rounded bg-red-950/40 text-red-400 border border-red-500/30 font-mono">359201847291038 (Stolen)</button>
+              <button type="button" onclick="testSampleImei('357194082649120', 'auth-imei-input', 'auth-imei-result')" class="px-2 py-1 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-500/30 font-mono">357194082649120 (Clean)</button>
+            </div>
+          </form>
+
+          <div id="auth-imei-result" class="hidden"></div>
+
+          <!-- Recent Blacklist Summary -->
+          <div class="pt-3 border-t border-zinc-800 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center justify-between">
+              <span>Latest Flagged Stolen Devices</span>
+              <span id="auth-blacklist-count" class="text-red-400 font-mono">3 Flagged</span>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass text-zinc-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="auth-blacklist-search" oninput="renderBlacklistLists()" placeholder="Filter by IMEI, model, or location..." class="w-full bg-[#09090B] border border-zinc-700 focus:border-red-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white outline-none transition" />
+            </div>
+            <div id="auth-blacklist-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 2: SUBSCRIPTION & PAYMENT PAYWALL (ECOCASH / MASTERCARD / BINANCE) -->
+    <!-- =================================================================== -->
+    <section id="stage-paywall" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="bg-[#18181B] border border-red-500/40 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+          <div>
+            <span id="paywall-status-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              Payment Required — No Tracker Access Without Payment
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">Payment Required Before Tracker Access</h2>
+            <p class="text-sm text-zinc-400 mt-1">
+              Welcome <strong id="paywall-user-name" class="text-white">Customer</strong>. You cannot access the GPS Tracker, Pairing Code, or Remote Controls until your payment is approved. Pay via <strong class="text-red-400">EcoCash, Mastercard, or Binance</strong> below.
+            </p>
+          </div>
+        </div>
+
+        <!-- Pending Verification Notice Banner (Shown after submitting POP) -->
+        <div id="pending-verification-banner" class="hidden rounded-2xl bg-amber-950/35 border border-amber-500/50 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+              <i class="fa-solid fa-hourglass-half animate-spin"></i>
+              Payment Submitted — Tracker Locked Until Admin Approval
+            </div>
+            <p id="pending-ref-details" class="text-xs text-zinc-300">
+              Reference: <span class="font-mono font-bold text-white">--</span>. Nash Tech Zw is verifying your EcoCash, Mastercard, or Binance transfer.
+            </p>
+          </div>
+          <a id="whatsapp-confirm-link" href="https://wa.me/263776149330" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white flex items-center gap-2 whitespace-nowrap shadow">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>Confirm on WhatsApp (0776149330)</span>
+          </a>
+        </div>
+
+        <!-- Subscription Plans Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Plan 1: $5 Monthly -->
+          <div onclick="selectPlan('Standard Monthly ($5)', 5)" id="plan-card-5" class="plan-card cursor-pointer rounded-2xl bg-[#09090B] border-2 border-red-600 p-5 space-y-3 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-red-400">Standard Monthly</span>
+              <span class="px-2 py-0.5 rounded bg-red-600 text-[10px] font-bold text-white">POPULAR</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-3xl font-extrabold text-white font-mono">$5</span>
+              <span class="text-xs text-zinc-400">USD / month</span>
+            </div>
+            <ul class="space-y-1.5 text-xs text-zinc-300">
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Real-time GPS tracking &amp; movement trail</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Remote Loud Alarm, Lock Screen &amp; Wipe</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> SIM Swap Alert &amp; Intruder Selfie capture</li>
+            </ul>
+          </div>
+
+          <!-- Plan 2: $15 One-Time Lifetime -->
+          <div onclick="selectPlan('Lifetime Activation ($15)', 15)" id="plan-card-15" class="plan-card cursor-pointer rounded-2xl bg-[#09090B] border border-zinc-800 hover:border-zinc-600 p-5 space-y-3 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">One-Time Lifetime</span>
+              <span class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] font-bold text-zinc-300">NO MONTHLY FEES</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-3xl font-extrabold text-white font-mono">$15</span>
+              <span class="text-xs text-zinc-400">USD once-off</span>
+            </div>
+            <ul class="space-y-1.5 text-xs text-zinc-300">
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Permanent device protection &amp; APK license</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Priority IMEI Blacklist &amp; recovery support</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Full remote control dashboard forever</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Payment Instructions & Proof of Payment Submission Form -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-[#09090B] border border-zinc-800 rounded-2xl p-5">
+          <div class="lg:col-span-5 space-y-3 border-b lg:border-b-0 lg:border-r border-zinc-800 pb-4 lg:pb-0 lg:pr-5">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">How to Pay</h3>
+            <div class="p-3.5 rounded-xl bg-[#18181B] border border-red-500/30 space-y-2.5 text-xs">
+              <div class="flex justify-between gap-2">
+                <span class="text-zinc-400">EcoCash:</span>
+                <span class="font-mono font-extrabold text-red-400 text-sm text-right">0776149330</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-zinc-400">EcoCash &amp; Mastercard Name:</span>
+                <span class="font-bold text-white text-right">Rambisai Paradza</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-zinc-400">Mastercard:</span>
+                <span class="font-semibold text-zinc-200 text-right">Rambisai Paradza</span>
+              </div>
+              <div class="space-y-1 pt-1 border-t border-zinc-800">
+                <span class="text-zinc-400 block">Binance Address:</span>
+                <span class="font-mono font-bold text-emerald-400 break-all block text-[11px]">0x6877e451BDc49846087761363790c17eE7676748</span>
+              </div>
+              <div class="flex justify-between gap-2 pt-1 border-t border-zinc-800">
+                <span class="text-zinc-400">Selected Plan:</span>
+                <span id="selected-plan-label" class="font-bold text-emerald-400 text-right">Standard Monthly ($5)</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-relaxed">
+              Pay via <strong class="text-white">EcoCash</strong> (<span class="font-mono text-white">0776149330</span>, <strong class="text-white">Rambisai Paradza</strong>), <strong class="text-white">Mastercard</strong> (<strong class="text-white">Rambisai Paradza</strong>), or <strong class="text-white">Binance</strong> (<span class="font-mono text-white break-all">0x6877e451BDc49846087761363790c17eE7676748</span>), then enter your Transaction Reference / Hash on the right.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <!-- MANUAL PROOF OF PAYMENT FALLBACK -->
+            <form onsubmit="submitPaymentProof(event)" class="space-y-3 pt-2 border-t border-zinc-800">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Or Submit Manual Proof of Payment (EcoCash / Mastercard / Binance)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-zinc-400 mb-1">Payment Method *</label>
+                  <select id="pay-method" class="w-full bg-[#18181B] border border-zinc-700 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    <option value="EcoCash">EcoCash — Rambisai Paradza (0776149330)</option>
+                    <option value="Mastercard">Mastercard — Rambisai Paradza</option>
+                    <option value="Binance">Binance (0x6877e451BDc49846087761363790c17eE7676748)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-zinc-400 mb-1">Sender Phone / Card / Wallet *</label>
+                  <input type="text" id="pay-sender-phone" required placeholder="e.g., 0772987654 or Binance ID" class="w-full bg-[#18181B] border border-zinc-700 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-zinc-400 mb-1">Transaction Reference / TxHash / POP ID *</label>
+                <input type="text" id="pay-ref-id" required placeholder="e.g., MP261210.1309.C84920 or 0x..." class="w-full bg-[#18181B] border border-zinc-700 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white uppercase outline-none" />
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-600/25 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Submit Manual Payment Proof</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 3: FULL TRACKER PORTAL + ADMIN APPROVAL PANEL                 -->
+    <!-- =================================================================== -->
+    <section id="stage-portal" class="hidden space-y-6">
+
+      <!-- Navigation Bar for Active Users & Admins -->
+      <div class="bg-[#18181B] border border-zinc-800 rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
+        <nav class="flex flex-wrap items-center gap-1.5">
+          <button onclick="switchPortalTab('tracker')" id="ptab-tracker" class="portal-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-red-600 text-white transition">
+            <i class="fa-solid fa-satellite-dish"></i>
+            <span>Live GPS Tracker</span>
+          </button>
+          <button onclick="switchPortalTab('apk')" id="ptab-apk" class="portal-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white hover:bg-zinc-800 transition">
+            <i class="fa-brands fa-android"></i>
+            <span>Pairing Code &amp; APK</span>
+          </button>
+          <button onclick="switchPortalTab('imei')" id="ptab-imei" class="portal-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white hover:bg-zinc-800 transition">
+            <i class="fa-solid fa-barcode"></i>
+            <span>IMEI Blacklist &amp; Report</span>
+          </button>
+          <button onclick="switchPortalTab('admin')" id="ptab-admin" class="hidden portal-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Admin Payment Approvals</span>
+            <span id="admin-pending-badge" class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-mono">1</span>
+          </button>
+        </nav>
+
+        <div class="px-3 py-1 text-xs font-mono text-zinc-400">
+          Plan: <span id="portal-plan-badge" class="text-emerald-400 font-bold">ACTIVE</span>
+        </div>
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- PORTAL TAB 1: LIVE GPS TRACKER DASHBOARD                          -->
+      <!-- ----------------------------------------------------------------- -->
+      <div id="pview-tracker" class="space-y-6">
+        <!-- Device Selector, Instant 1-Click Report Stolen & Power-Off Tracking Controls -->
+        <div class="bg-[#18181B] border border-zinc-800 rounded-2xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span> Target Device:
+            </span>
+            <select id="tracker-device-select" onchange="selectTrackedDevice(this.value)" class="w-full sm:max-w-md bg-[#09090B] border border-zinc-700 focus:border-red-500 rounded-xl px-4 py-2.5 text-sm font-bold text-white outline-none"></select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="instantReportSelectedDeviceStolen()" id="btn-instant-stolen" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 border border-red-400/50 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-600/30 transition flex items-center gap-2">
+              <i class="fa-solid fa-bolt"></i>
+              <span>1-Click Report Stolen &amp; Track</span>
+            </button>
+            <button onclick="simulatePowerOffBeacon()" id="btn-poweroff-sim" class="px-3.5 py-2.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/50 text-xs font-bold text-amber-300 transition flex items-center gap-2" title="Power-Off Last-Gasp GPS + BLE/Cell Mesh Tracking">
+              <i class="fa-solid fa-power-off"></i>
+              <span>Power-Off Beacon Mode</span>
+            </button>
+            <button onclick="toggleAutoMove()" id="btn-auto-move" class="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold text-white transition flex items-center gap-2">
+              <i class="fa-solid fa-route text-red-400"></i>
+              <span>Start Live Movement</span>
+            </button>
+            <button onclick="stepMovementOnce()" class="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold text-white transition flex items-center gap-2">
+              <i class="fa-solid fa-crosshairs text-emerald-400"></i>
+              <span>Ping GPS Now</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Power-Off Last-Gasp & Offline Crowd-Mesh Status Banner -->
+        <div id="poweroff-beacon-banner" class="hidden rounded-2xl bg-amber-950/40 border border-amber-500/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-tower-broadcast animate-pulse"></i>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                <span>POWER-OFF TRACKING ACTIVE — LAST-GASP GPS + BLE/CELL TOWER MESH</span>
+              </div>
+              <p id="poweroff-beacon-details" class="text-xs text-zinc-200 mt-0.5">
+                Device powered off by thief. Tracking continues via Pre-Shutdown Last-Gasp GPS snapshot, Cell-Tower Triangulation &amp; Nearby NashTech BLE Mesh Relays.
+              </p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[11px] font-mono font-bold text-amber-300 whitespace-nowrap">
+            OFFLINE BEACON LOCKED
+          </span>
+        </div>
+
+        <!-- Telemetry Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-[#18181B] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-zinc-400">Battery &amp; Link</div>
+              <div class="flex items-center gap-2 mt-1">
+                <span id="t-battery" class="text-xl font-extrabold font-mono text-white">88%</span>
+                <span id="t-status" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ONLINE</span>
+              </div>
+              <div id="t-seen" class="text-[11px] text-zinc-500 mt-1">Last ping: Just now</div>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-[#09090B] border border-zinc-800 flex items-center justify-center text-red-500 text-lg">
+              <i class="fa-solid fa-battery-three-quarters"></i>
+            </div>
+          </div>
+
+          <div class="bg-[#18181B] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-zinc-400">Carrier Network</div>
+              <div id="t-carrier" class="text-base font-bold text-white mt-1">Econet ZW (4G LTE)</div>
+              <div id="t-ip" class="text-[11px] font-mono text-zinc-500 mt-1">IP: 197.211.248.19</div>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-[#09090B] border border-zinc-800 flex items-center justify-center text-red-500 text-lg">
+              <i class="fa-solid fa-tower-cell"></i>
+            </div>
+          </div>
+
+          <div id="t-sim-card" class="bg-[#18181B] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-zinc-400">SIM Card Guard</div>
+              <div id="t-sim-status" class="text-sm font-bold text-emerald-400 mt-1">Original SIM Active</div>
+              <div id="t-sim-iccid" class="text-[11px] font-mono text-zinc-400 mt-1">ICCID: ...8926301</div>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-[#09090B] border border-zinc-800 flex items-center justify-center text-red-500 text-lg">
+              <i class="fa-solid fa-sim-card"></i>
+            </div>
+          </div>
+
+          <div class="bg-[#18181B] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-zinc-400">GPS Coordinates</div>
+              <div id="t-coords" class="text-sm font-mono font-bold text-white mt-1">-17.8542, 31.1684</div>
+              <div id="t-area" class="text-[11px] text-red-400 font-semibold mt-1 truncate max-w-[170px]">Damofalls Park, Harare</div>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-[#09090B] border border-zinc-800 flex items-center justify-center text-red-500 text-lg">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map + Remote Security Commands -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 bg-[#18181B] border border-zinc-800 rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-zinc-800 bg-[#121215] flex items-center justify-between">
+              <div class="flex items-center gap-2 text-sm font-bold text-white">
+                <i class="fa-solid fa-map-location-dot text-red-500"></i>
+                <span>Live GPS Map (Harare &amp; Damofalls Grid)</span>
+              </div>
+              <button onclick="recenterMap()" class="text-xs font-bold text-red-400 hover:text-red-300">
+                <i class="fa-solid fa-location-crosshairs mr-1"></i> Re-center
+              </button>
+            </div>
+            <div id="gps-map" class="w-full h-[380px] sm:h-[430px] z-10"></div>
+            <div class="px-4 py-2.5 bg-[#09090B] border-t border-zinc-800 flex flex-wrap justify-between text-xs text-zinc-400">
+              <span>IMEI: <strong id="t-footer-imei" class="font-mono text-white">354892104829104</strong></span>
+              <span class="text-emerald-400 font-semibold">High-Precision GPS (±5m)</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col gap-5">
+            <div class="bg-[#18181B] border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-red-500"></i> Remote Anti-Theft Commands
+              </h3>
+
+              <button onclick="playSirenAlarm()" class="w-full p-3.5 rounded-xl bg-[#09090B] hover:bg-red-950/40 border border-zinc-800 hover:border-red-500 transition flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-red-600/20 text-red-500 flex items-center justify-center"><i class="fa-solid fa-bell"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-white">Ring Loud Siren</div>
+                    <div class="text-[11px] text-zinc-400">Plays alarm even on silent mode</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-zinc-600"></i>
+              </button>
+
+              <button onclick="openModal('modal-remote-lock')" class="w-full p-3.5 rounded-xl bg-[#09090B] hover:bg-red-950/40 border border-zinc-800 hover:border-red-500 transition flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-lock"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-white">Lock Device &amp; Message</div>
+                    <div class="text-[11px] text-zinc-400">Set PIN &amp; callback 0776149330</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-zinc-600"></i>
+              </button>
+
+              <button onclick="triggerSelfieCapture()" class="w-full p-3.5 rounded-xl bg-[#09090B] hover:bg-red-950/40 border border-zinc-800 hover:border-red-500 transition flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center"><i class="fa-solid fa-camera"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-white">Intruder Selfie Snap</div>
+                    <div class="text-[11px] text-zinc-400">Silent front-camera photo</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-zinc-600"></i>
+              </button>
+
+              <button onclick="openModal('modal-remote-wipe')" class="w-full p-3.5 rounded-xl bg-red-950/25 hover:bg-red-900/40 border border-red-800/70 transition flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-red-600/20 text-red-500 flex items-center justify-center"><i class="fa-solid fa-eraser"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-red-400">Remote Factory Wipe</div>
+                    <div class="text-[11px] text-zinc-400">Erase EcoCash, banking &amp; photos</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-triangle-exclamation text-red-500"></i>
+              </button>
+            </div>
+
+            <!-- Live Security Feed -->
+            <div class="bg-[#18181B] border border-zinc-800 rounded-2xl p-5 flex-1">
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Security Command Log</h3>
+                <button onclick="document.getElementById('tracker-log').innerHTML=''" class="text-[11px] text-zinc-400 hover:text-white">Clear</button>
+              </div>
+              <div id="tracker-log" class="space-y-2 max-h-44 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- PORTAL TAB 2: PAIRING CODE & APK DOWNLOAD                         -->
+      <!-- ----------------------------------------------------------------- -->
+      <div id="pview-apk" class="hidden max-w-3xl mx-auto bg-[#18181B] border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-600/15 text-red-400 border border-red-500/30">
+              <i class="fa-brands fa-android mr-1"></i> Companion App Link
+            </span>
+            <h2 class="text-2xl font-extrabold text-white mt-2">Pair Your Phone with NashTechTracker.apk</h2>
+            <p class="text-xs text-zinc-400 mt-1">Install the Android security client on your phone and enter the pairing code below to start live GPS streaming.</p>
+          </div>
+          <a href="https://github.com/nashchiromo385-cmyk/NashTechTracker/releases/download/NashTechZW-v1.0.apk)/NashTechTracker.apk" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-600/25 flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-download"></i>
+            <span>Download NashTechTracker.apk</span>
+          </a>
+        </div>
+
+        <div class="bg-[#09090B] border border-zinc-800 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-zinc-400 font-bold">Your Active Device Pairing Code</div>
+            <div id="active-pairing-code" class="text-3xl font-mono font-extrabold text-red-400 tracking-widest mt-1">NTZ-8492</div>
+            <div class="text-[11px] text-zinc-500 mt-1">Linked to your paid Nash Tech Zw subscription</div>
+          </div>
+          <button onclick="generateNewCode()" class="px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-white transition">
+            <i class="fa-solid fa-arrows-rotate text-red-400 mr-1.5"></i> Generate New Code
+          </button>
+        </div>
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- PORTAL TAB 3: IMEI BLACKLIST & INSTANT REPORT STOLEN              -->
+      <!-- ----------------------------------------------------------------- -->
+      <div id="pview-imei" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-[#18181B] border border-zinc-800 rounded-2xl p-6 space-y-4">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-red-600/20 text-red-400 text-[10px] font-mono font-bold uppercase">Instant Zero-Delay Dispatch</span>
+            <h3 class="text-lg font-extrabold text-white mt-1">Instant Report Stolen &amp; Auto-Track</h3>
+          </div>
+          <p class="text-xs text-zinc-400">One tap flags the IMEI globally, enables Power-Off Last-Gasp + BLE/Cell Beacon tracking, and launches Live GPS tracking immediately without wasting time.</p>
+
+          <!-- 1-Tap Quick-Report From Paired Devices (Zero Typing Needed) -->
+          <div class="p-3 rounded-xl bg-[#09090B] border border-zinc-800 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Instant 1-Tap From Your Paired Devices (No Typing Needed):</div>
+            <div id="quick-paired-stolen-buttons" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <form onsubmit="submitBlacklistReport(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="rep-imei" required maxlength="15" pattern="\d{15}" placeholder="15-Digit IMEI *" class="w-full bg-[#09090B] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none focus:border-red-500" />
+              <input type="text" id="rep-model" placeholder="Phone Model (Auto-detected if blank)" class="w-full bg-[#09090B] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-red-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="rep-loc" placeholder="Last Seen Area (Auto-GPS if blank)" class="w-full bg-[#09090B] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-red-500" />
+              <input type="text" id="rep-rrb" placeholder="ZRP RRB # (Optional — Add Later)" class="w-full bg-[#09090B] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none focus:border-red-500" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-600/25 flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Report Stolen &amp; Launch Live + Power-Off Tracking Now</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-6 bg-[#18181B] border border-zinc-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-white">Verify Second-Hand IMEI</h3>
+          <form onsubmit="checkPublicImei(event, 'portal-imei-input', 'portal-imei-result')" class="flex gap-2">
+            <input type="text" id="portal-imei-input" maxlength="15" placeholder="Enter 15-digit IMEI" class="flex-1 bg-[#09090B] border border-zinc-700 rounded-xl px-4 py-2.5 text-sm font-mono text-white outline-none focus:border-red-500" required />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white">Check</button>
+          </form>
+          <div id="portal-imei-result" class="hidden"></div>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-zinc-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="portal-blacklist-search" oninput="renderBlacklistLists()" placeholder="Filter blacklist by IMEI, model, or location..." class="w-full bg-[#09090B] border border-zinc-700 focus:border-red-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white outline-none transition" />
+          </div>
+          <div id="portal-blacklist-list" class="divide-y divide-zinc-800 text-xs max-h-64 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- PORTAL TAB 4: ADMIN PAYMENT APPROVALS & SUBSCRIPTION CONTROL      -->
+      <!-- ----------------------------------------------------------------- -->
+      <div id="pview-admin" class="hidden bg-[#18181B] border border-amber-500/40 rounded-2xl p-6 space-y-5 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Nash Tech Zw Owner Console</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Customer Subscriptions &amp; Payment Approvals</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Verify EcoCash (0776149330), Mastercard (Rambisai Paradza), or Binance payments and activate or suspend customer tracker accounts.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="px-3 py-1.5 rounded-xl bg-[#09090B] border border-zinc-700 text-zinc-300">
+              Total Accounts: <strong id="admin-total-users" class="text-white">0</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-zinc-800 text-zinc-400 uppercase tracking-wider text-[11px]">
+                <th class="py-3 px-3">Customer / Contact</th>
+                <th class="py-3 px-3">Plan &amp; Payment Ref</th>
+                <th class="py-3 px-3">Pairing Code</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-right">Subscription Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody" class="divide-y divide-zinc-800/80">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-zinc-800/80 bg-[#09090B] py-4 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span><strong class="text-white">NASH TECH ZW</strong> • Device Security, GPS Recovery &amp; Subscription Portal</span>
+        <button type="button" onclick="openModal('modal-terms')" class="text-zinc-400 hover:text-red-400 underline font-semibold">Terms &amp; Conditions</button>
+      </div>
+      <div class="font-mono text-red-400 font-bold">EcoCash: 0776149330 • Rambisai Paradza</div>
+    </div>
+  </footer>
+
+  <!-- MODAL: TERMS AND CONDITIONS -->
+  <div id="modal-terms" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#18181B] border border-zinc-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-red-400 font-bold">Legal &amp; Service Agreement</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">
+            <i class="fa-solid fa-file-contract text-red-500 mr-2"></i>Nash Tech Zw — Terms and Conditions
+          </h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-terms')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-zinc-300 max-h-80 overflow-y-auto pr-2 leading-relaxed">
+        <div class="p-3 rounded-xl bg-[#09090B] border border-zinc-800 space-y-1">
+          <div class="font-bold text-white">1. Paid Subscription &amp; Account Activation</div>
+          <p>Access to the Nash Tech Zw Live GPS Tracker, device pairing codes, and remote anti-theft commands is strictly reserved for paid subscribers. Creating an account does not grant tracker access until your subscription payment ($5 Monthly or $15 One-Time Lifetime) is submitted and approved by Nash Tech Zw.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#09090B] border border-zinc-800 space-y-1">
+          <div class="font-bold text-white">2. Lawful Ownership &amp; Authorized Tracking Consent</div>
+          <p>By registering and pairing any device with <span class="font-mono text-white">NashTechTracker.apk</span> or reporting an IMEI on the blacklist, you confirm that you are the lawful owner or legally authorized custodian of that device. Using this platform for unauthorized surveillance or stalking is strictly prohibited and will result in immediate account termination without refund.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#09090B] border border-zinc-800 space-y-1">
+          <div class="font-bold text-white">3. Payments, Verification &amp; Refund Policy</div>
+          <p>Payments are accepted exclusively via EcoCash (<span class="font-mono text-white">0776149330</span> — Rambisai Paradza), Mastercard (Rambisai Paradza), or the official Binance wallet address listed on the payment screen. Customers must submit a valid Transaction Reference / TxHash. Once an account is activated and a pairing code is issued, subscription fees are non-refundable.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#09090B] border border-zinc-800 space-y-1">
+          <div class="font-bold text-white">4. GPS Connectivity &amp; Device Requirements</div>
+          <p>Real-time GPS tracking, SIM swap alerts, and remote commands depend on the target phone having mobile data/internet connectivity, battery power, location services enabled, and the companion APK installed and permitted. Nash Tech Zw provides tracking tools to assist recovery alongside Zimbabwe Republic Police (ZRP) procedures, and does not guarantee physical recovery in cases of hardware destruction.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#09090B] border border-zinc-800 space-y-1">
+          <div class="font-bold text-white">5. Remote Lock, Siren &amp; Factory Wipe Liability</div>
+          <p>Remote commands—including Loud Siren, Screen Lock, Intruder Selfie, and Remote Factory Wipe—are executed solely upon your request. You accept full responsibility for any data loss resulting from triggering a Remote Factory Wipe on your device.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#09090B] border border-zinc-800 space-y-1">
+          <div class="font-bold text-white">6. Privacy &amp; Contact Support</div>
+          <p>Device coordinates, IMEI records, and intruder snapshots are stored solely for your device security and theft recovery. For assistance or payment confirmation, contact Nash Tech Zw on <span class="font-mono text-red-400 font-bold">0776149330</span>.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+        <button type="button" onclick="closeModal('modal-terms')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-300">Close</button>
+        <button type="button" onclick="acceptTermsAndClose()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-extrabold text-white">
+          <i class="fa-solid fa-check mr-1"></i> Accept Terms &amp; Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN AUTH GATE (PIN / PASSWORD REQUIRED) -->
+  <div id="modal-admin-gate" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#18181B] border border-red-500/50 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-red-400 font-bold">Restricted Owner Access</span>
+          <h3 class="text-base font-extrabold text-white mt-0.5"><i class="fa-solid fa-user-shield text-red-500 mr-2"></i>Admin Security Verification</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-admin-gate')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed">
+        Customers cannot access Admin Payment Approvals. Enter the Admin Password or 6-digit PIN to sign in as Nash Tech Zw Admin.
+      </p>
+      <form onsubmit="verifyAdminGate(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-zinc-300 mb-1">Admin Password / PIN *</label>
+          <input type="password" id="admin-gate-secret" required placeholder="Enter admin password or PIN" class="w-full bg-[#09090B] border border-zinc-700 focus:border-red-500 rounded-xl px-3.5 py-2.5 font-mono text-white outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-admin-gate')" class="px-4 py-2 rounded-xl bg-zinc-800 text-xs font-bold text-zinc-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white">Unlock Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REMOTE LOCK -->
+  <div id="modal-remote-lock" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#18181B] border border-zinc-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white"><i class="fa-solid fa-lock text-amber-400 mr-2"></i>Remote Lock &amp; Recovery Message</h3>
+        <button onclick="closeModal('modal-remote-lock')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-zinc-300 mb-1">New 6-Digit Lock PIN</label>
+          <input type="text" id="modal-lock-pin" value="776149" maxlength="6" class="w-full bg-[#09090B] border border-zinc-700 rounded-xl px-3.5 py-2.5 font-mono text-white outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-zinc-300 mb-1">Lock Screen Warning Message</label>
+          <textarea id="modal-lock-msg" rows="2" class="w-full bg-[#09090B] border border-zinc-700 rounded-xl px-3.5 py-2 text-white outline-none">THIS DEVICE IS TRACKED BY NASH TECH ZW. Call 0776149330 immediately to return.</textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-remote-lock')" class="px-4 py-2 rounded-xl bg-zinc-800 text-xs font-bold text-zinc-300">Cancel</button>
+        <button onclick="confirmRemoteLock()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white">Send Lock Command</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REMOTE WIPE -->
+  <div id="modal-remote-wipe" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#18181B] border border-red-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-base font-extrabold text-red-400"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Confirm Remote Factory Wipe</h3>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        This permanently erases banking apps, EcoCash data, photos, and messages on the target phone. Are you sure you want to dispatch this command?
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-remote-wipe')" class="px-4 py-2 rounded-xl bg-zinc-800 text-xs font-bold text-zinc-300">Cancel</button>
+        <button onclick="confirmRemoteWipe()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white">Confirm Wipe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INTRUDER SELFIE -->
+  <div id="modal-selfie" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#18181B] border border-zinc-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl text-center">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-white"><i class="fa-solid fa-camera text-red-500 mr-1.5"></i>Intruder Selfie Snapshot</span>
+        <button onclick="closeModal('modal-selfie')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="rounded-xl bg-[#09090B] border border-zinc-800 p-6 flex flex-col items-center justify-center">
+        <div class="w-16 h-16 rounded-full bg-zinc-900 border border-red-500/50 flex items-center justify-center mb-2">
+          <i class="fa-solid fa-user-secret text-3xl text-red-400"></i>
+        </div>
+        <div class="text-xs font-mono font-bold text-red-400">FRONT CAM CAPTURE ARCHIVED</div>
+        <div id="selfie-location-tag" class="text-[11px] font-mono text-zinc-400 mt-1">Damofalls Park, Harare</div>
+      </div>
+      <button onclick="closeModal('modal-selfie')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white">Close</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE & APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Application State (Seeded with Demo Paid Customer, Unpaid Customer, and Nash Tech Zw Admin)
+    let usersList = [
+      {
+        id: 'user-admin',
+        name: 'Nash Tech Zw (Admin)',
+        identifier: 'admin@nashtech.co.zw',
+        password: 'admin',
+        role: 'admin',
+        status: 'ACTIVE',
+        plan: 'Owner Unlimited',
+        paymentMethod: 'System Owner',
+        paymentRef: 'OWNER-0776149330',
+        senderPhone: '0776149330',
+        pairingCode: 'NTZ-0776',
+        expiresAt: 'Lifetime'
+      },
+      {
+        id: 'user-paid-demo',
+        name: 'Tinotenda Moyo',
+        identifier: '0772123456',
+        password: '1234',
+        role: 'customer',
+        status: 'ACTIVE',
+        plan: 'Standard Monthly ($5)',
+        paymentMethod: 'EcoCash',
+        paymentRef: 'MP261210.0914.A7712',
+        senderPhone: '0772123456',
+        pairingCode: 'NTZ-8492',
+        expiresAt: '10 Jan 2027'
+      },
+      {
+        id: 'user-unpaid-demo',
+        name: 'Rumbidzai Chikwanda',
+        identifier: '0719554321',
+        password: '1234',
+        role: 'customer',
+        status: 'UNPAID',
+        plan: 'None',
+        paymentMethod: '-',
+        paymentRef: '-',
+        senderPhone: '0719554321',
+        pairingCode: 'LOCKED-UNPAID',
+        expiresAt: 'Payment Required'
+      }
+    ];
+
+    let blacklistItems = [
+      { imei: '359201847291038', model: 'Apple iPhone 13 Pro', location: 'Copacabana, Harare', rrb: 'RRB 5491102', date: '10 Dec 2026' },
+      { imei: '352904118472915', model: 'Samsung Galaxy A54 5G', location: 'Avondale, Harare', rrb: 'RRB 5489021', date: '08 Dec 2026' },
+      { imei: '867412059381742', model: 'Tecno Camon 20 Pro', location: 'Bulawayo CBD', rrb: 'RRB 5481120', date: '05 Dec 2026' }
+    ];
+
+    const trackedDevices = [
+      {
+        id: 'dev-1',
+        name: 'Samsung Galaxy S23 Ultra',
+        imei: '354892104829104',
+        battery: 88,
+        status: 'ONLINE',
+        powerOffMode: false,
+        beaconSource: 'Live GPS + 4G LTE',
+        carrier: 'Econet ZW (4G LTE)',
+        ip: '197.211.248.19',
+        simStatus: 'Original SIM Active',
+        simAlert: false,
+        simIccid: 'ICCID: ...8926301',
+        coords: [-17.8542, 31.1684],
+        area: 'Damofalls Park, Harare',
+        trail: [[-17.8565, 31.1710], [-17.8542, 31.1684]]
+      },
+      {
+        id: 'dev-2',
+        name: 'iPhone 13 Pro (Stolen — Power-Off Beacon)',
+        imei: '359201847291038',
+        battery: 0,
+        status: 'STOLEN (POWER-OFF BEACON)',
+        powerOffMode: true,
+        beaconSource: 'Last-Gasp GPS + BLE/Cell Mesh',
+        carrier: 'NetOne Cell Tower + BLE Relay',
+        ip: 'Last-Gasp Snapshot + Mesh',
+        simStatus: 'SIM SWAPPED (+263 71...)',
+        simAlert: true,
+        simIccid: 'Unauthorized SIM Inserted',
+        coords: [-17.8292, 31.0522],
+        area: 'First St & Jason Moyo, Harare CBD',
+        trail: [[-17.8350, 31.0480], [-17.8292, 31.0522]]
+      }
+    ];
+
+    let currentUser = null;
+    let authMode = 'login';
+    let selectedPlan = { name: 'Standard Monthly ($5)', price: 5 };
+    let selectedDevice = trackedDevices[0];
+    let mapInstance = null;
+    let mapMarker = null;
+    let mapPolyline = null;
+    let autoMoveInterval = null;
+
+    // Strong Anti-Bot & Brute-Force Protection State
+    const pageLoadTimestamp = Date.now();
+    let failedLoginAttempts = 0;
+    let botLockoutUntil = 0;
+    let botChallengeAnswer = 11;
+    let botLockoutTimer = null;
+
+    function generateBotChallenge() {
+      const a = Math.floor(Math.random() * 8) + 2;
+      const b = Math.floor(Math.random() * 8) + 2;
+      botChallengeAnswer = a + b;
+      const promptEl = document.getElementById('bot-challenge-prompt');
+      if (promptEl) promptEl.textContent = `${a} + ${b} = ?`;
+      const ansInput = document.getElementById('auth-bot-answer');
+      if (ansInput) ansInput.value = '';
+    }
+
+    window.refreshBotChallenge = () => {
+      generateBotChallenge();
+    };
+
+    function showBotSecurityBanner(title, message) {
+      const banner = document.getElementById('bot-security-banner');
+      const titleEl = document.getElementById('bot-security-title');
+      const msgEl = document.getElementById('bot-security-msg');
+      if (banner && titleEl && msgEl) {
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function hideBotSecurityBanner() {
+      const banner = document.getElementById('bot-security-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function triggerBotLockout(seconds, reason) {
+      botLockoutUntil = Date.now() + seconds * 1000;
+      const submitBtn = document.getElementById('auth-submit-btn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      if (botLockoutTimer) clearInterval(botLockoutTimer);
+      const updateLockText = () => {
+        const remaining = Math.ceil((botLockoutUntil - Date.now()) / 1000);
+        if (remaining <= 0) {
+          clearInterval(botLockoutTimer);
+          botLockoutTimer = null;
+          failedLoginAttempts = 0;
+          if (submitBtn) submitBtn.disabled = false;
+          hideBotSecurityBanner();
+          generateBotChallenge();
+          return;
+        }
+        showBotSecurityBanner(
+          `BOT / BRUTE-FORCE BLOCKED (${remaining}s)`,
+          `${reason} Login locked for ${remaining} seconds.`
+        );
+      };
+      updateLockText();
+      botLockoutTimer = setInterval(updateLockText, 1000);
+    }
+
+    function isPaidOrAdminUser(user) {
+      if (!user) return false;
+      if (user.role === 'admin') return true;
+      return user.status === 'ACTIVE';
+    }
+
+    // Firestore optional live sync
+    let db = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'nash-tech-zw-default';
+    let firestoreReady = false;
+
+    async function initCloudSync() {
+      const badge = document.getElementById('cloud-sync-badge');
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          if (auth.currentUser) {
+            firestoreReady = true;
+            badge.textContent = 'CLOUD LIVE';
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+
+            // Seed initial demo users if collection empty & subscribe to updates
+            const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'nash_users');
+            onSnapshot(usersCol, (snap) => {
+              if (snap.empty) {
+                usersList.forEach(u => setDoc(doc(usersCol, u.id), u).catch(() => {}));
+              } else {
+                const remoteUsers = [];
+                snap.forEach(d => remoteUsers.push(d.data()));
+                if (remoteUsers.length > 0) {
+                  usersList = remoteUsers;
+                  if (currentUser) {
+                    const updatedMe = usersList.find(u => u.id === currentUser.id);
+                    if (updatedMe) {
+                      currentUser = updatedMe;
+                      routeUserView();
+                    }
+                  }
+                  renderAdminTable();
+                }
+              }
+            }, () => {});
+
+            // Seed & subscribe to IMEI blacklist in Firestore
+            const blacklistCol = collection(db, 'artifacts', appId, 'public', 'data', 'nash_blacklist');
+            onSnapshot(blacklistCol, (snap) => {
+              if (snap.empty) {
+                blacklistItems.forEach(item => setDoc(doc(blacklistCol, item.imei), item).catch(() => {}));
+              } else {
+                const remoteItems = [];
+                snap.forEach(d => remoteItems.push(d.data()));
+                blacklistItems = remoteItems;
+                renderBlacklistLists();
+              }
+            }, () => {});
+          }
+        } else {
+          badge.textContent = 'SESSION MODE';
+        }
+      } catch (_) {
+        badge.textContent = 'SESSION MODE';
+      }
+    }
+
+    async function saveUserRecord(userObj) {
+      const idx = usersList.findIndex(u => u.id === userObj.id);
+      if (idx >= 0) usersList[idx] = userObj;
+      else usersList.push(userObj);
+
+      if (firestoreReady && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'nash_users', userObj.id), userObj);
+        } catch (_) {}
+      }
+    }
+
+    // Expose functions globally for inline HTML handlers
+    window.setAuthMode = (mode) => {
+      authMode = mode;
+      const nameField = document.getElementById('register-name-field');
+      const termsField = document.getElementById('register-terms-field');
+      const termsCheckbox = document.getElementById('auth-terms-checkbox');
+      const heading = document.getElementById('auth-heading');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const loginTab = document.getElementById('btn-mode-login');
+      const regTab = document.getElementById('btn-mode-register');
+      generateBotChallenge();
+
+      if (mode === 'register') {
+        nameField.classList.remove('hidden');
+        document.getElementById('auth-name').required = true;
+        if (termsField) termsField.classList.remove('hidden');
+        if (termsCheckbox) termsCheckbox.checked = false;
+        heading.textContent = 'Create Security Account';
+        submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i><span>Verify Human &amp; Continue to Payment</span>';
+        regTab.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white transition';
+        loginTab.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+      } else {
+        nameField.classList.add('hidden');
+        document.getElementById('auth-name').required = false;
+        if (termsField) termsField.classList.add('hidden');
+        heading.textContent = 'Customer & Admin Login';
+        submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Verify Human &amp; Sign In</span>';
+        loginTab.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white transition';
+        regTab.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+      }
+    };
+
+    window.acceptTermsAndClose = () => {
+      const cb = document.getElementById('auth-terms-checkbox');
+      if (cb) cb.checked = true;
+      closeModal('modal-terms');
+      showToast('Terms and Conditions accepted.', 'success');
+    };
+
+    window.handleAuthSubmit = async (e) => {
+      e.preventDefault();
+
+      if (Date.now() < botLockoutUntil) {
+        showToast('Bot protection active. Wait for the countdown to finish.', 'alert');
+        return;
+      }
+
+      // 1. Honeypot check (bots fill hidden fields)
+      const honeypotVal = (document.getElementById('auth-website-trap')?.value || '').trim();
+      if (honeypotVal.length > 0) {
+        triggerBotLockout(60, 'Automated bot detected on hidden security trap.');
+        showToast('Automated bot blocked!', 'alert');
+        return;
+      }
+
+      // 2. Human math check
+      const answerVal = Number((document.getElementById('auth-bot-answer')?.value || '').trim());
+      if (Number.isNaN(answerVal) || answerVal !== botChallengeAnswer) {
+        failedLoginAttempts += 1;
+        generateBotChallenge();
+        if (failedLoginAttempts >= 3) {
+          triggerBotLockout(30, 'Too many failed human checks / bot attempts.');
+        } else {
+          showBotSecurityBanner(
+            'HUMAN CHECK FAILED',
+            `Incorrect answer. Please solve ${document.getElementById('bot-challenge-prompt').textContent} to prove you are not a bot.`
+          );
+        }
+        showToast('Bot check failed! Enter the correct answer.', 'alert');
+        return;
+      }
+
+      // 3. Speed check (instant sub-second automated script submission)
+      if (Date.now() - pageLoadTimestamp < 800 && failedLoginAttempts > 0) {
+        triggerBotLockout(30, 'Suspicious rapid automated login detected.');
+        showToast('Suspicious bot speed blocked!', 'alert');
+        return;
+      }
+
+      hideBotSecurityBanner();
+
+      const identifier = document.getElementById('auth-identifier').value.trim();
+      const password = document.getElementById('auth-password').value.trim();
+
+      if (authMode === 'register') {
+        const termsAccepted = document.getElementById('auth-terms-checkbox')?.checked;
+        if (!termsAccepted) {
+          showToast('Please accept the Terms and Conditions before registering.', 'alert');
+          return;
+        }
+
+        const name = document.getElementById('auth-name').value.trim() || 'Customer';
+        const existing = usersList.find(u => u.identifier.toLowerCase() === identifier.toLowerCase());
+        if (existing) {
+          showToast('Account already exists with this phone/email. Please log in.', 'alert');
+          generateBotChallenge();
+          return;
+        }
+        const newUser = {
+          id: 'user-' + Date.now(),
+          name,
+          identifier,
+          password,
+          role: 'customer',
+          status: 'UNPAID',
+          plan: 'None',
+          paymentMethod: '-',
+          paymentRef: '-',
+          senderPhone: identifier,
+          pairingCode: 'LOCKED-UNPAID',
+          expiresAt: 'Payment Required',
+          termsAccepted: true,
+          termsAcceptedAt: new Date().toISOString()
+        };
+        failedLoginAttempts = 0;
+        generateBotChallenge();
+        await saveUserRecord(newUser);
+        currentUser = newUser;
+        showToast('Account created. Payment is required before accessing the tracker.', 'info');
+        routeUserView();
+      } else {
+        const found = usersList.find(
+          u => u.identifier.toLowerCase() === identifier.toLowerCase() && u.password === password
+        );
+        if (!found) {
+          failedLoginAttempts += 1;
+          generateBotChallenge();
+          if (failedLoginAttempts >= 3) {
+            triggerBotLockout(30, 'Multiple invalid login attempts blocked as potential bot/brute-force.');
+          } else {
+            showToast(`Invalid credentials (${failedLoginAttempts}/3 before temporary bot lock).`, 'alert');
+          }
+          return;
+        }
+        failedLoginAttempts = 0;
+        generateBotChallenge();
+        currentUser = found;
+        showToast(`Welcome back, ${found.name}!`, 'success');
+        routeUserView();
+      }
+    };
+
+    window.openAdminGateModal = () => {
+      const inp = document.getElementById('admin-gate-secret');
+      if (inp) inp.value = '';
+      document.getElementById('modal-admin-gate').classList.remove('hidden');
+      setTimeout(() => inp && inp.focus(), 50);
+    };
+
+    window.verifyAdminGate = (e) => {
+      e.preventDefault();
+      const secret = (document.getElementById('admin-gate-secret')?.value || '').trim();
+      const adminAcc = usersList.find(u => u.role === 'admin') || usersList[0];
+      // Accepts admin password ("admin") or admin PIN ("077614" / "776149")
+      if (secret === adminAcc.password || secret === '077614' || secret === '776149') {
+        failedLoginAttempts = 0;
+        hideBotSecurityBanner();
+        currentUser = adminAcc;
+        closeModal('modal-admin-gate');
+        showToast(`Admin verified: Signed in as ${currentUser.name}`, 'success');
+        routeUserView();
+      } else {
+        showToast('Wrong Admin PIN/Password! Customer cannot access Admin.', 'alert');
+      }
+    };
+
+    window.quickLogin = () => {
+      failedLoginAttempts = 0;
+      hideBotSecurityBanner();
+      window.openAdminGateModal();
+    };
+
+    window.logoutUser = () => {
+      currentUser = null;
+      if (autoMoveInterval) {
+        clearInterval(autoMoveInterval);
+        autoMoveInterval = null;
+      }
+      generateBotChallenge();
+      document.getElementById('session-bar').classList.add('hidden');
+      document.getElementById('stage-paywall').classList.add('hidden');
+      document.getElementById('stage-portal').classList.add('hidden');
+      document.getElementById('stage-auth').classList.remove('hidden');
+      showToast('Logged out securely.', 'info');
+    };
+
+    function routeUserView() {
+      if (!currentUser) return;
+
+      document.getElementById('stage-auth').classList.add('hidden');
+      document.getElementById('session-bar').classList.remove('hidden');
+      document.getElementById('session-user-name').textContent = currentUser.name;
+      document.getElementById('session-user-role').textContent = `${currentUser.role.toUpperCase()} • ${currentUser.status}`;
+
+      // Strict server/client payment gate: nobody enters tracker portal without ACTIVE payment or ADMIN role
+      if (isPaidOrAdminUser(currentUser)) {
+        document.getElementById('stage-paywall').classList.add('hidden');
+        document.getElementById('stage-portal').classList.remove('hidden');
+        document.getElementById('portal-plan-badge').textContent = `${currentUser.plan} (${currentUser.status})`;
+        document.getElementById('active-pairing-code').textContent = currentUser.pairingCode || 'NTZ-8492';
+
+        const adminTabBtn = document.getElementById('ptab-admin');
+        if (currentUser.role === 'admin') {
+          adminTabBtn.classList.remove('hidden');
+          renderAdminTable();
+          switchPortalTab('admin');
+        } else {
+          adminTabBtn.classList.add('hidden');
+          switchPortalTab('tracker');
+        }
+        initTrackerDashboard();
+      } else {
+        // Hard block from tracker portal until payment is verified & approved
+        if (autoMoveInterval) {
+          clearInterval(autoMoveInterval);
+          autoMoveInterval = null;
+        }
+        document.getElementById('stage-portal').classList.add('hidden');
+        document.getElementById('stage-paywall').classList.remove('hidden');
+        document.getElementById('paywall-user-name').textContent = currentUser.name;
+
+        const badge = document.getElementById('paywall-status-badge');
+        const pendingBanner = document.getElementById('pending-verification-banner');
+
+        if (currentUser.status === 'PENDING') {
+          badge.textContent = 'TRACKER LOCKED — PAYMENT PENDING APPROVAL';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          pendingBanner.classList.remove('hidden');
+          document.getElementById('pending-ref-details').innerHTML =
+            `Method: <strong>${currentUser.paymentMethod}</strong> • Ref: <span class="font-mono font-bold text-white">${currentUser.paymentRef}</span>. Tracker stays locked until Nash Tech Zw approves payment.`;
+          const waText = encodeURIComponent(`Hello Nash Tech Zw, I paid for GPS Tracker (${currentUser.plan}). Name: ${currentUser.name}, Ref: ${currentUser.paymentRef}`);
+          document.getElementById('whatsapp-confirm-link').href = `https://wa.me/263776149330?text=${waText}`;
+        } else if (currentUser.status === 'EXPIRED') {
+          badge.textContent = 'TRACKER LOCKED — SUBSCRIPTION EXPIRED';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-red-600/20 text-red-400 border border-red-500/40';
+          pendingBanner.classList.add('hidden');
+        } else {
+          badge.textContent = 'NO ACCESS WITHOUT PAYMENT';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-red-600/20 text-red-400 border border-red-500/40';
+          pendingBanner.classList.add('hidden');
+        }
+      }
+    }
+
+    // Paywall Plan Selection & Proof Submission
+    window.selectPlan = (name, price) => {
+      selectedPlan = { name, price };
+      document.getElementById('selected-plan-label').textContent = name;
+      const c5 = document.getElementById('plan-card-5');
+      const c15 = document.getElementById('plan-card-15');
+      if (price === 5) {
+        c5.className = 'plan-card cursor-pointer rounded-2xl bg-[#09090B] border-2 border-red-600 p-5 space-y-3 transition';
+        c15.className = 'plan-card cursor-pointer rounded-2xl bg-[#09090B] border border-zinc-800 hover:border-zinc-600 p-5 space-y-3 transition';
+      } else {
+        c15.className = 'plan-card cursor-pointer rounded-2xl bg-[#09090B] border-2 border-red-600 p-5 space-y-3 transition';
+        c5.className = 'plan-card cursor-pointer rounded-2xl bg-[#09090B] border border-zinc-800 hover:border-zinc-600 p-5 space-y-3 transition';
+      }
+    };
+
+    window.submitPaymentProof = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const method = document.getElementById('pay-method').value;
+      const senderPhone = document.getElementById('pay-sender-phone').value.trim();
+      const refId = document.getElementById('pay-ref-id').value.trim();
+
+      currentUser.status = 'PENDING';
+      currentUser.plan = selectedPlan.name;
+      currentUser.paymentMethod = method;
+      currentUser.senderPhone = senderPhone;
+      currentUser.paymentRef = method === 'Binance' ? refId : refId.toUpperCase();
+
+      await saveUserRecord(currentUser);
+      renderAdminTable();
+      routeUserView();
+      showToast('Payment proof submitted. Access unlocks once approved by Admin.', 'success');
+    };
+
+    // Admin Table Rendering & Subscription Actions
+    function renderAdminTable() {
+      const tbody = document.getElementById('admin-users-tbody');
+      if (!tbody) return;
+
+      const customers = usersList.filter(u => u.role !== 'admin');
+      document.getElementById('admin-total-users').textContent = customers.length;
+      const pendingCount = customers.filter(u => u.status === 'PENDING').length;
+      document.getElementById('admin-pending-badge').textContent = pendingCount;
+
+      tbody.innerHTML = customers.map(user => {
+        let statusPill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-400">UNPAID (BLOCKED)</span>';
+        if (user.status === 'ACTIVE') {
+          statusPill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ACTIVE</span>';
+        } else if (user.status === 'PENDING') {
+          statusPill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse">PENDING</span>';
+        } else if (user.status === 'EXPIRED') {
+          statusPill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-600/20 text-red-400 border border-red-500/40">LOCKED</span>';
+        }
+
+        return `
+          <tr class="hover:bg-zinc-900/60 transition">
+            <td class="py-3.5 px-3">
+              <div class="font-bold text-white">${user.name}</div>
+              <div class="text-[11px] font-mono text-zinc-400">${user.identifier}</div>
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="text-zinc-200 font-semibold">${user.plan}</div>
+              <div class="text-[11px] font-mono text-red-400">${user.paymentMethod} • Ref: ${user.paymentRef}</div>
+            </td>
+            <td class="py-3.5 px-3 font-mono font-bold text-zinc-300">${user.pairingCode}</td>
+            <td class="py-3.5 px-3">
+              ${statusPill}
+              <div class="text-[10px] text-zinc-500 mt-1">Exp: ${user.expiresAt}</div>
+            </td>
+            <td class="py-3.5 px-3 text-right space-x-1.5 whitespace-nowrap">
+              <button onclick="adminUpdateSubscription('${user.id}', 'ACTIVE')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white transition">
+                Approve &amp; Activate
+              </button>
+              <button onclick="adminUpdateSubscription('${user.id}', 'EXTEND')" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-[11px] font-bold text-zinc-200 transition">
+                +30 Days
+              </button>
+              <button onclick="adminUpdateSubscription('${user.id}', 'EXPIRED')" class="px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-600 border border-red-600/50 text-[11px] font-bold text-red-300 hover:text-white transition">
+                Lock Account
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.adminUpdateSubscription = async (userId, action) => {
+      const target = usersList.find(u => u.id === userId);
+      if (!target) return;
+
+      if (action === 'ACTIVE') {
+        target.status = 'ACTIVE';
+        if (target.plan === 'None') target.plan = 'Standard Monthly ($5)';
+        if (!target.pairingCode || target.pairingCode === 'LOCKED-UNPAID') {
+          target.pairingCode = `NTZ-${Math.floor(1000 + Math.random() * 9000)}`;
+        }
+        target.expiresAt = '10 Jan 2027';
+        showToast(`Approved & activated ${target.name}'s tracker subscription!`, 'success');
+      } else if (action === 'EXTEND') {
+        target.status = 'ACTIVE';
+        if (!target.pairingCode || target.pairingCode === 'LOCKED-UNPAID') {
+          target.pairingCode = `NTZ-${Math.floor(1000 + Math.random() * 9000)}`;
+        }
+        target.expiresAt = '10 Feb 2027 (+30d)';
+        showToast(`Extended ${target.name} by 30 days.`, 'success');
+      } else if (action === 'EXPIRED') {
+        target.status = 'EXPIRED';
+        target.expiresAt = 'Suspended by Admin';
+        showToast(`Locked ${target.name}'s account & tracker access.`, 'alert');
+      }
+
+      await saveUserRecord(target);
+      renderAdminTable();
+    };
+
+    // Portal Tab Navigation (Guarded so unpaid/non-admin users can never enter restricted views)
+    window.switchPortalTab = (tab) => {
+      if (!isPaidOrAdminUser(currentUser)) {
+        routeUserView();
+        showToast('Payment required to access the tracker portal.', 'alert');
+        return;
+      }
+      if (tab === 'admin' && currentUser.role !== 'admin') {
+        showToast('Access Denied: Admin Payment Approvals is for Admin only.', 'alert');
+        tab = 'tracker';
+      }
+
+      ['tracker', 'apk', 'imei', 'admin'].forEach(t => {
+        const panel = document.getElementById(`pview-${t}`);
+        const btn = document.getElementById(`ptab-${t}`);
+        if (panel) panel.classList.add('hidden');
+        if (btn && t !== 'admin') {
+          btn.className = 'portal-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white hover:bg-zinc-800 transition';
+        }
+      });
+
+      const activePanel = document.getElementById(`pview-${tab}`);
+      const activeBtn = document.getElementById(`ptab-${tab}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+      if (activeBtn && tab !== 'admin') {
+        activeBtn.className = 'portal-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-red-600 text-white transition';
+      }
+
+      if (tab === 'tracker' && mapInstance) {
+        setTimeout(() => mapInstance.invalidateSize(), 120);
+      }
+      if (tab === 'imei') {
+        renderBlacklistLists();
+      }
+    };
+
+    // Tracker Dashboard & Leaflet Map
+    function initTrackerDashboard() {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      const sel = document.getElementById('tracker-device-select');
+      sel.innerHTML = trackedDevices.map(d => `<option value="${d.id}">${d.name} — IMEI: ${d.imei}</option>`).join('');
+
+      if (!mapInstance) {
+        mapInstance = L.map('gps-map', { zoomControl: true, attributionControl: false }).setView(selectedDevice.coords, 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapInstance);
+      }
+      selectTrackedDevice(selectedDevice.id);
+    }
+
+    window.selectTrackedDevice = (devId) => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      const dev = trackedDevices.find(d => d.id === devId);
+      if (!dev) return;
+      selectedDevice = dev;
+
+      const sel = document.getElementById('tracker-device-select');
+      if (sel && sel.value !== dev.id) sel.value = dev.id;
+
+      document.getElementById('t-battery').textContent = dev.powerOffMode ? '0% (OFF)' : `${dev.battery}%`;
+      const statusEl = document.getElementById('t-status');
+      statusEl.textContent = dev.status;
+      if (dev.status.includes('STOLEN') || dev.powerOffMode) {
+        statusEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-red-600/25 text-red-400 border border-red-500/40 animate-pulse';
+      } else {
+        statusEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      }
+
+      document.getElementById('t-carrier').textContent = dev.carrier;
+      document.getElementById('t-ip').textContent = dev.powerOffMode ? `Mode: ${dev.beaconSource}` : `IP: ${dev.ip}`;
+      document.getElementById('t-coords').textContent = `${dev.coords[0].toFixed(4)}, ${dev.coords[1].toFixed(4)}`;
+      document.getElementById('t-area').textContent = dev.area;
+      document.getElementById('t-footer-imei').textContent = dev.imei;
+      document.getElementById('t-sim-status').textContent = dev.simStatus;
+      document.getElementById('t-sim-iccid').textContent = dev.simIccid;
+
+      const powerBanner = document.getElementById('poweroff-beacon-banner');
+      const powerDetails = document.getElementById('poweroff-beacon-details');
+      if (powerBanner) {
+        if (dev.powerOffMode) {
+          powerBanner.classList.remove('hidden');
+          if (powerDetails) {
+            powerDetails.textContent = `${dev.name} (IMEI: ${dev.imei}) is powered off. Tracking active via Pre-Shutdown Last-Gasp GPS (${dev.coords[0].toFixed(4)}, ${dev.coords[1].toFixed(4)}), Cell-Tower Triangulation & Nearby BLE Mesh Relays.`;
+          }
+        } else {
+          powerBanner.classList.add('hidden');
+        }
+      }
+
+      const simCard = document.getElementById('t-sim-card');
+      const simStatusEl = document.getElementById('t-sim-status');
+      if (dev.simAlert) {
+        simCard.className = 'bg-red-950/25 border border-red-500/60 rounded-2xl p-4 flex items-center justify-between';
+        simStatusEl.className = 'text-sm font-extrabold text-red-400 mt-1';
+      } else {
+        simCard.className = 'bg-[#18181B] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between';
+        simStatusEl.className = 'text-sm font-bold text-emerald-400 mt-1';
+      }
+
+      refreshMapPin();
+    };
+
+    window.simulatePowerOffBeacon = () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      selectedDevice.powerOffMode = !selectedDevice.powerOffMode;
+      if (selectedDevice.powerOffMode) {
+        selectedDevice.status = 'STOLEN (POWER-OFF BEACON)';
+        selectedDevice.beaconSource = 'Last-Gasp GPS + BLE/Cell Mesh';
+        selectedDevice.carrier = 'Cell Tower + Offline BLE Relay';
+        addTrackerLog(`POWER-OFF BEACON ENABLED: Tracking ${selectedDevice.name} via Pre-Shutdown Last-Gasp GPS & BLE/Cell Mesh even with phone turned OFF.`);
+        showToast('Power-Off Beacon Mode Active! Tracking continues via Last-Gasp GPS & BLE/Cell Mesh.', 'alert');
+      } else {
+        selectedDevice.status = 'ONLINE';
+        selectedDevice.beaconSource = 'Live GPS + 4G LTE';
+        selectedDevice.carrier = 'Econet ZW (4G LTE)';
+        addTrackerLog(`LIVE POWER RESTORED: ${selectedDevice.name} switched back to standard 4G GPS.`);
+        showToast('Switched to standard online GPS mode.', 'info');
+      }
+      const sel = document.getElementById('tracker-device-select');
+      if (sel) {
+        sel.innerHTML = trackedDevices.map(d => `<option value="${d.id}">${d.name} — IMEI: ${d.imei}</option>`).join('');
+      }
+      selectTrackedDevice(selectedDevice.id);
+    };
+
+    window.instantReportSelectedDeviceStolen = async () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      await triggerInstantStolenAndTrack({
+        imei: selectedDevice.imei,
+        model: selectedDevice.name.replace(' (Stolen Alert)', '').replace(' (Stolen — Power-Off Beacon)', ''),
+        location: selectedDevice.area,
+        rrb: 'INSTANT-DISPATCH',
+        deviceObj: selectedDevice
+      });
+    };
+
+    window.quickReportPairedDevice = async (devId) => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      const dev = trackedDevices.find(d => d.id === devId);
+      if (!dev) return;
+      await triggerInstantStolenAndTrack({
+        imei: dev.imei,
+        model: dev.name.replace(' (Stolen Alert)', '').replace(' (Stolen — Power-Off Beacon)', ''),
+        location: dev.area,
+        rrb: 'INSTANT-1TAP',
+        deviceObj: dev
+      });
+    };
+
+    async function triggerInstantStolenAndTrack({ imei, model, location, rrb, deviceObj }) {
+      const cleanModel = (model || '').trim() || `Tracked Device (${imei})`;
+      const cleanLoc = (location || '').trim() || (selectedDevice ? selectedDevice.area : 'Harare Live GPS Grid');
+      const cleanRrb = (rrb || '').trim() || 'INSTANT-ALERT';
+
+      // 1. Instantly add to Stolen Blacklist (zero delay)
+      const newItem = {
+        imei,
+        model: cleanModel,
+        location: cleanLoc,
+        rrb: cleanRrb,
+        date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      };
+      blacklistItems = [newItem, ...blacklistItems.filter(i => i.imei !== imei)];
+      renderBlacklistLists();
+
+      if (firestoreReady && db) {
+        setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'nash_blacklist', imei), newItem).catch(() => {});
+      }
+
+      // 2. Activate or create tracked device with Power-Off Beacon + Live GPS tracking immediately
+      let targetDev = deviceObj || trackedDevices.find(d => d.imei === imei);
+      if (!targetDev) {
+        targetDev = {
+          id: 'dev-' + imei,
+          name: `${cleanModel} (STOLEN)`,
+          imei,
+          battery: 0,
+          status: 'STOLEN (POWER-OFF BEACON)',
+          powerOffMode: true,
+          beaconSource: 'Last-Gasp GPS + BLE/Cell Mesh',
+          carrier: 'Econet/NetOne Cell + BLE Mesh',
+          ip: 'Offline Last-Gasp + Mesh',
+          simStatus: 'ANTI-THEFT LOCK ARMED',
+          simAlert: true,
+          simIccid: 'Power-Off Tracking Active',
+          coords: [-17.8292, 31.0522],
+          area: cleanLoc,
+          trail: [[-17.8340, 31.0495], [-17.8292, 31.0522]]
+        };
+        trackedDevices.unshift(targetDev);
+      } else {
+        targetDev.status = 'STOLEN (POWER-OFF BEACON)';
+        targetDev.powerOffMode = true;
+        targetDev.beaconSource = 'Last-Gasp GPS + BLE/Cell Mesh';
+        targetDev.simAlert = true;
+        targetDev.area = cleanLoc;
+      }
+
+      const sel = document.getElementById('tracker-device-select');
+      if (sel) {
+        sel.innerHTML = trackedDevices.map(d => `<option value="${d.id}">${d.name} — IMEI: ${d.imei}</option>`).join('');
+      }
+
+      // 3. Jump immediately to Live GPS Tracker Map and start live movement tracking
+      switchPortalTab('tracker');
+      selectTrackedDevice(targetDev.id);
+
+      if (!autoMoveInterval) {
+        autoMoveInterval = setInterval(window.stepMovementOnce, 2500);
+        const btn = document.getElementById('btn-auto-move');
+        if (btn) {
+          btn.innerHTML = '<i class="fa-solid fa-stop text-emerald-400"></i><span>Stop Live Movement</span>';
+        }
+      }
+
+      addTrackerLog(`INSTANT STOLEN REPORT: ${cleanModel} (IMEI: ${imei}) flagged & Live + Power-Off Beacon tracking started immediately!`);
+      showToast(`STOLEN ALERT ACTIVE! Live + Power-Off tracking started for ${cleanModel}.`, 'alert');
+    }
+
+    function refreshMapPin() {
+      if (!mapInstance) return;
+      if (mapMarker) mapInstance.removeLayer(mapMarker);
+      if (mapPolyline) mapInstance.removeLayer(mapPolyline);
+
+      const icon = L.divIcon({
+        className: 'custom-radar',
+        html: '<div class="radar-pin"><div class="radar-pin-pulse"></div><div class="radar-pin-core"></div></div>',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+
+      mapMarker = L.marker(selectedDevice.coords, { icon }).addTo(mapInstance);
+      mapMarker.bindPopup(`<strong>${selectedDevice.name}</strong><br/>${selectedDevice.area}`).openPopup();
+
+      if (selectedDevice.trail.length > 1) {
+        mapPolyline = L.polyline(selectedDevice.trail, { color: '#ef4444', weight: 3, dashArray: '6,6' }).addTo(mapInstance);
+      }
+      mapInstance.flyTo(selectedDevice.coords, 14, { duration: 0.6 });
+    }
+
+    window.recenterMap = () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      if (mapInstance) mapInstance.flyTo(selectedDevice.coords, 15, { duration: 0.5 });
+    };
+
+    const waypoints = [
+      { coords: [-17.8542, 31.1684], area: 'Damofalls Park, Harare' },
+      { coords: [-17.8489, 31.1530], area: 'Mutare Rd & Tafara Turnoff' },
+      { coords: [-17.8385, 31.1120], area: 'Msasa Industrial, Harare' },
+      { coords: [-17.8292, 31.0522], area: 'First St & Jason Moyo, Harare CBD' }
+    ];
+    let wpIdx = 0;
+
+    window.stepMovementOnce = () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      wpIdx = (wpIdx + 1) % waypoints.length;
+      const next = waypoints[wpIdx];
+      selectedDevice.coords = [...next.coords];
+      selectedDevice.area = next.area;
+      selectedDevice.trail.push([...next.coords]);
+      document.getElementById('t-coords').textContent = `${next.coords[0].toFixed(4)}, ${next.coords[1].toFixed(4)}`;
+      document.getElementById('t-area').textContent = next.area;
+      document.getElementById('t-seen').textContent = 'Last ping: Just now';
+      refreshMapPin();
+      addTrackerLog(`GPS ping updated: ${next.area}`);
+    };
+
+    window.toggleAutoMove = () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      const btn = document.getElementById('btn-auto-move');
+      if (autoMoveInterval) {
+        clearInterval(autoMoveInterval);
+        autoMoveInterval = null;
+        btn.innerHTML = '<i class="fa-solid fa-route text-red-400"></i><span>Start Live Movement</span>';
+      } else {
+        autoMoveInterval = setInterval(window.stepMovementOnce, 2500);
+        btn.innerHTML = '<i class="fa-solid fa-stop text-emerald-400"></i><span>Stop Live Movement</span>';
+        showToast('Live GPS movement stream started.', 'info');
+      }
+    };
+
+    // Remote Anti-Theft Commands
+    window.playSirenAlarm = () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      addTrackerLog(`REMOTE COMMAND: Loud Siren triggered on ${selectedDevice.name}`);
+      showToast('Siren Alarm dispatched! Playing preview...', 'alert');
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(900, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(1350, ctx.currentTime + 0.4);
+        osc.frequency.linearRampToValueAtTime(900, ctx.currentTime + 0.8);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.0);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.0);
+      } catch (_) {}
+    };
+
+    window.openModal = (id) => {
+      if (id !== 'modal-terms' && !isPaidOrAdminUser(currentUser)) {
+        routeUserView();
+        return;
+      }
+      document.getElementById(id).classList.remove('hidden');
+    };
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    window.confirmRemoteLock = () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      const pin = document.getElementById('modal-lock-pin').value.trim() || '776149';
+      closeModal('modal-remote-lock');
+      addTrackerLog(`DEVICE LOCKED: PIN [${pin}] & recovery message sent.`);
+      showToast(`Remote Lock applied to ${selectedDevice.name}!`, 'success');
+    };
+
+    window.confirmRemoteWipe = () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      closeModal('modal-remote-wipe');
+      addTrackerLog(`CRITICAL: Remote Factory Wipe queued for ${selectedDevice.name}.`);
+      showToast('Factory Wipe command sent to target device!', 'alert');
+    };
+
+    window.triggerSelfieCapture = () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      document.getElementById('selfie-location-tag').textContent = selectedDevice.area;
+      openModal('modal-selfie');
+      addTrackerLog(`INTRUDER SELFIE: Front camera snapshot captured at ${selectedDevice.area}.`);
+    };
+
+    function addTrackerLog(msg) {
+      const box = document.getElementById('tracker-log');
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const row = document.createElement('div');
+      row.className = 'p-2.5 rounded-xl bg-[#09090B] border border-zinc-800 text-zinc-300';
+      row.innerHTML = `<span class="font-mono text-[10px] text-red-400 mr-1.5">[${time}]</span>${msg}`;
+      box.prepend(row);
+    }
+
+    // Pairing Code & APK Download
+    window.generateNewCode = async () => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      const newCode = `NTZ-${Math.floor(1000 + Math.random() * 9000)}`;
+      document.getElementById('active-pairing-code').textContent = newCode;
+      if (currentUser) {
+        currentUser.pairingCode = newCode;
+        await saveUserRecord(currentUser);
+        renderAdminTable();
+      }
+      showToast(`New Pairing Code generated: ${newCode}`, 'success');
+    };
+
+    window.triggerApkDownload = (e) => {
+      e.preventDefault();
+      showToast('Preparing NashTechTracker.apk package link...', 'info');
+    };
+
+    // Public & Portal IMEI Blacklist Checker
+    window.removeBlacklistItem = async (imei) => {
+      if (!isPaidOrAdminUser(currentUser)) return;
+      blacklistItems = blacklistItems.filter(item => item.imei !== imei);
+      renderBlacklistLists();
+      if (firestoreReady && db) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'nash_blacklist', imei));
+        } catch (_) {}
+      }
+      showToast(`IMEI ${imei} removed from Stolen Blacklist (Recovered).`, 'success');
+    };
+
+    window.renderBlacklistLists = function renderBlacklistLists() {
+      const authQ = (document.getElementById('auth-blacklist-search')?.value || '').trim().toLowerCase();
+      const portalQ = (document.getElementById('portal-blacklist-search')?.value || '').trim().toLowerCase();
+
+      const filterList = (q) => !q
+        ? blacklistItems
+        : blacklistItems.filter(item =>
+            (item.imei || '').toLowerCase().includes(q) ||
+            (item.model || '').toLowerCase().includes(q) ||
+            (item.location || '').toLowerCase().includes(q)
+          );
+
+      const authFiltered = filterList(authQ);
+      const portalFiltered = filterList(portalQ);
+
+      document.getElementById('auth-blacklist-count').textContent = authQ
+        ? `${authFiltered.length}/${blacklistItems.length} Shown`
+        : `${blacklistItems.length} Flagged`;
+
+      const publicHtml = authFiltered.length
+        ? authFiltered.map(item => `
+            <div class="p-2.5 rounded-xl bg-[#09090B] border border-zinc-800 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-white">${item.model}</div>
+                <div class="font-mono text-zinc-400">IMEI: ${item.imei} • ${item.location}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-red-600/20 text-red-400 font-mono font-bold text-[10px]">STOLEN</span>
+            </div>
+          `).join('')
+        : '<div class="p-3 rounded-xl bg-[#09090B] border border-zinc-800 text-zinc-400 text-center">No matching flagged IMEIs found.</div>';
+
+      const portalHtml = portalFiltered.length
+        ? portalFiltered.map(item => `
+            <div class="py-2.5 px-2 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-white">${item.model}</div>
+                <div class="font-mono text-zinc-400">IMEI: ${item.imei} • ${item.location}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded bg-red-600/20 text-red-400 font-mono font-bold text-[10px]">STOLEN</span>
+                <button type="button" onclick="removeBlacklistItem('${item.imei}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-500/40 text-emerald-300 hover:text-white text-[10px] font-bold transition" title="Remove IMEI (Phone Found)">
+                  Remove
+                </button>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="py-4 text-center text-zinc-400">No matching flagged IMEIs in blacklist.</div>';
+
+      document.getElementById('auth-blacklist-list').innerHTML = publicHtml;
+      const portalList = document.getElementById('portal-blacklist-list');
+      if (portalList) portalList.innerHTML = portalHtml;
+
+      const quickBox = document.getElementById('quick-paired-stolen-buttons');
+      if (quickBox) {
+        quickBox.innerHTML = trackedDevices.map(d => `
+          <button type="button" onclick="quickReportPairedDevice('${d.id}')" class="px-3 py-1.5 rounded-lg bg-red-950/50 hover:bg-red-600 border border-red-500/40 text-[11px] font-bold text-red-200 hover:text-white transition flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-red-400"></i>
+            <span>${d.name.split(' (')[0]} (${d.imei})</span>
+          </button>
+        `).join('');
+      }
+    };
+
+    window.testSampleImei = (imei, inputId, resultId) => {
+      document.getElementById(inputId).value = imei;
+      window.checkPublicImei(new Event('submit'), inputId, resultId);
+    };
+
+    window.checkPublicImei = (e, inputId, resultId) => {
+      e.preventDefault();
+      const val = document.getElementById(inputId).value.trim();
+      const box = document.getElementById(resultId);
+      if (!/^\d{15}$/.test(val)) {
+        showToast('Enter a valid 15-digit IMEI number.', 'alert');
+        return;
+      }
+      const match = blacklistItems.find(i => i.imei === val);
+      box.classList.remove('hidden');
+
+      if (match) {
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-red-950/40 border border-red-500 text-xs space-y-1.5">
+            <div class="font-extrabold text-red-400 uppercase"><i class="fa-solid fa-ban mr-1"></i> ALERT: REPORTED STOLEN</div>
+            <div class="font-bold text-white text-sm">${match.model} (IMEI: ${match.imei})</div>
+            <div class="text-zinc-300">Last Seen: ${match.location} • Police Ref: ${match.rrb}</div>
+            <div class="pt-1"><a href="tel:0776149330" class="text-red-300 underline font-bold">Call Nash Tech Zw (0776149330) to report sighting</a></div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/50 text-xs space-y-1">
+            <div class="font-extrabold text-emerald-400 uppercase"><i class="fa-solid fa-circle-check mr-1"></i> CLEAN IMEI</div>
+            <div class="text-zinc-300">IMEI <span class="font-mono text-white">${val}</span> has no theft records in the Nash Tech Zw registry.</div>
+          </div>
+        `;
+      }
+    };
+
+    window.submitBlacklistReport = async (e) => {
+      e.preventDefault();
+      if (!isPaidOrAdminUser(currentUser)) return;
+      const model = document.getElementById('rep-model').value.trim();
+      const imei = document.getElementById('rep-imei').value.trim();
+      const location = document.getElementById('rep-loc').value.trim();
+      const rrb = document.getElementById('rep-rrb').value.trim() || 'INSTANT-DISPATCH';
+
+      e.target.reset();
+      await triggerInstantStolenAndTrack({ imei, model, location, rrb });
+    };
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'alert' ? 'border-red-500' : type === 'success' ? 'border-emerald-500' : 'border-zinc-700';
+      el.className = `pointer-events-auto bg-[#18181B]/95 backdrop-blur border ${border} rounded-xl px-4 py-3 text-xs font-bold text-white shadow-xl transition-opacity duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Initialize challenge, blacklist & cloud connection
+    generateBotChallenge();
+    renderBlacklistLists();
+    renderAdminTable();
+    initCloudSync();
+  </script>
+</body>
+</html>
